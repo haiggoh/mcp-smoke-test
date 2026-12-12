@@ -60,6 +60,23 @@ exactly the tokens the templates use. The round-trip checks use the local proven
 reason when it is absent, so a fresh clone still runs the whole behavioral suite — the probe engine
 and launcher are additionally exercised offline against stub stdio MCP servers.
 
+## Requirements and floor
+
+Base floor = an untouched Mac: `/bin/sh`, `/bin/bash` 3.2, **no** Command Line Tools
+(`/usr/bin/python3` is then only Apple's installer shim), no Homebrew. This plugin has
+**no executable door** — no hooks, no `bin/`, no commands: its only surface is the
+`mcp-smoke-test` skill, a method playbook. The probe templates (`templates/*.tmpl`) are
+instantiated into the *target* repo, where that repo's own doors govern the Python they
+need; at the base floor bare `python3` is Apple's installer shim, so an instantiated probe
+must run through the target repo's door kit, not bare `python3`.
+
+| surface | base-floor verdict | root-free route |
+|---|---|---|
+| `mcp-smoke-test` skill (playbook; no plugin code executes) | REASON — guidance-only | target repo's door kit / private uv-fetched Python |
+
+No `python_floor`/`shell_floor` is declared: with no door there is no floor gate to run
+(Task 7 no-door decision, floor-rollout plan 2026-12-12).
+
 ## License
 
 MIT — see [LICENSE](LICENSE).
