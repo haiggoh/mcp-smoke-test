@@ -1,6 +1,6 @@
 ---
 name: mcp-smoke-test
-description: Use when onboarding, smoke-testing, or verifying an MCP server that drives an external desktop app (Blender, Photoshop, Premiere, InDesign, Illustrator, and similar) — when you need to confirm the whole pipe is live, functionally probe each tool for what actually works vs silently no-ops, produce an evidence-based capabilities manual, or walk a user from "nothing connected" to "all green" via an interactive prereq ladder. Also use when generalizing that method to a new MCP by instantiating the bundled templates.
+description: Use when onboarding, smoke-testing, or verifying an MCP server that drives an external desktop app (Blender, Photoshop, Premiere, InDesign, Illustrator, and similar) — when you need to confirm the whole pipe is live, functionally probe each tool for what actually works vs silently no-ops, produce an evidence-based capabilities manual, or walk a user from "nothing connected" to "all green" via an interactive prereq ladder. Also use when you set up, replace, or switch to a new MCP server for an app, check what an MCP connector can do, diagnose why an MCP reports the app as busy, or want to generalize that method to a new MCP by instantiating the bundled templates.
 ---
 
 # MCP Smoke-Test Playbook
@@ -30,10 +30,21 @@ you need any of these four deliverables:
 
 ## When NOT to use
 
-Not for MCPs that are pure HTTP/API wrappers with no external app and no local bridge — there is
-no "is the app running / is the panel connected" ladder to climb, and a normal integration test
-suffices. This skill earns its keep when a **stateful external app + a local socket/panel/add-on**
-sits between Claude and the result.
+Not for MCPs that are pure HTTP/API wrappers with no app engine behind them — a normal
+integration test suffices. Hosted app connectors (below) ARE in scope as shape D. This skill
+earns its keep when a **stateful app or app-engine service** sits between Claude and the result.
+
+## Transport shapes
+
+Every app-driving MCP is one of four shapes; the shape decides the ladder's rungs. Name the
+shape before climbing:
+
+| Shape | Transport | Example | Ladder |
+|---|---|---|---|
+| A | **single socket** — in-app add-on listens on a port | Blender MCP (`:9876`) | the standard ladder below |
+| B | **proxy + in-app panel** — server → local proxy → UXP panel | old adb-mcp Photoshop (`:3001`) | *historical*; standard ladder + proxy/panel rungs |
+| C | **OS scripting** — server drives the app directly via AppleScript→ExtendScript (optional UXP bridge) | Photoshop-MCP-IMT (10-tool facade over ~135 ops) | standard ladder + rung 2b (TCC consent); no socket rung |
+| D | **hosted HTTP + OAuth** — cloud connector, no local process | Adobe for creativity (`https://adobe-creativity.adobe.io/mcp`) | the hosted ladder below; no local prereqs |
 
 ## The prereq ladder
 
@@ -47,6 +58,11 @@ to the lowest failing one.
    `~/.claude.json` (`projects.<cwd>.disabledMcpServers`); confirm the user-scope `mcpServers`
    entry exists.
 2. **App running** *(DETECT)* — the desktop app process is up (`pgrep`).
+2b. **OS automation consent (TCC)** *(DETECT, shape C only)* — macOS Automation permission for
+   the caller. Two-call split, both run: (1) `osascript -e 'tell application "<app>" to get name'`
+   (Apple Events) and (2) `timeout 10 osascript -e 'tell app "<app>" to do javascript "app.version"'
+   ` (scripting). Name answers but the script times out (rc 124) = **CONSENT-PENDING**: a hidden
+   consent dialog is waiting, not a busy app — surface the dialog, never retry blindly.
 3. **Plugin / add-on installed + enabled** *(DETECT presence / GUIDE enablement)* — the bridge
    plugin file is present on disk (detectable); the *enabled* checkbox usually is not (proven only
    by rung 4 succeeding).
@@ -57,6 +73,18 @@ to the lowest failing one.
 
 The single end-to-end green signal is the smoke test passing. Each instance fills in the exact
 detect command and guide text per rung — the interactive-guide template is where that lives.
+
+**Hosted-connector ladder (shape D):** (1) server registered + signed in via `/mcp` — a refused
+reconnect means sign in again → **(1b) client allowlist** → (2) `tools/list` non-empty → (3) one
+cheap read-only call → (4) classify every tool's credit/consent cost before any mutating call.
+
+Rung 1b is a DETECT step: read the client's MCP log
+(`~/Library/Caches/claude-cli-nodejs/<project>/mcp-logs-<server>/*.jsonl`), **not the UI badge** —
+the badge collapses every failure into "needs authentication". `Auth result: AUTHORIZED` followed
+by a non-401 failure (e.g. `CLIENT_HTTP_NOT_IMPLEMENTED`), or a bare 403 to an unauthenticated
+`initialize` with no `WWW-Authenticate` header, means the server allows only approved clients.
+That verdict is **CLIENT-NOT-ALLOWED**: signing in again cannot fix it; look for a supported
+client route instead (worked case: Adobe for creativity, 2026-12-23).
 
 ## Functional verification
 
@@ -72,6 +100,9 @@ error."** Return status lies for exactly the broken commands you care about. For
   (`result.isError=true`), not just transport errors; the flag, not the text prefix, is the check.
 - Reserve **INCONCLUSIVE** for when the *verification read itself* was unavailable (you can't trust
   the verdict either way) — e.g. the state-reading call failed, or a network dependency was offline.
+- **Verify every mutating operation by reading state back, never by its return text.** Read
+  through a different path than the call wrote (e.g. `delete_layer_mask` says "deleted" — check
+  `hasUserMask` and mask-as-selection bounds via `ps_execute_script` before believing it).
 - Prefer an independent measurement path for the "after" read (e.g. run code in the app to count
   objects) rather than trusting the same tool's self-report.
 
@@ -101,6 +132,13 @@ These are hard-won; ignore them and the probe lies or hangs:
 - **Gate every call on the server's `tools/list`.** A tool the server does not declare cannot work;
   calling it only yields a pydantic/validation error, which is NOT a capability verdict — skip with
   a NOT-DECLARED marker instead.
+- **Facade servers: gate on the operation catalog, not on `tools/list`.** A 10-tool facade
+  (e.g. `ps_catalog`/`ps_do`) reaches ~135 operations `tools/list` never names. Enumerate through
+  the catalog tool (`probe_facade.py.tmpl` has the parser), gate each call on it.
+- **Multi-app registrations: one registration per app binary.** Sibling app versions can share a
+  bundle id (Photoshop 2026 and Beta are both `com.adobe.Photoshop`), so the server binds to one
+  app via its install path (`PHOTOSHOP_PATH`). The probe asserts which app actually answered
+  (`expected_version` from the app's Info.plist vs the reported version) before any verdict.
 - **Check `result.isError`, everywhere.** The JSON-RPC `error` key covers transport failures only;
   an MCP application error arrives as `result.isError=true` with content text that may not start
   with "error". A smoke or probe verdict that ignores the flag reads failures as PASS/PARTIAL.
@@ -141,11 +179,15 @@ To onboard a new MCP (call it `APP`):
    - `APP-MCP-CAPABILITIES.md.tmpl` — the evidence-based manual skeleton.
    - `PROJECT-NOTES.md.tmpl` — the running record / diff-surface / two-tier-testing skeleton.
    - `interactive-guide.md.tmpl` — the prereq-ladder walkthrough.
-2. Fill the `{{PLACEHOLDER}}` tokens with the new MCP's values (see
+2. For a **facade or OS-scripting server** (shape C), also copy
+   `probe_facade.py.tmpl` (operation-catalog gate, TCC consent split, app-identity assert; no
+   tokens; copy as-is). For any app, consider `SCENARIO.md.tmpl` — a functional end-to-end
+   scenario skeleton (ordered build with a readback per step).
+3. Fill the `{{PLACEHOLDER}}` tokens with the new MCP's values (see
    `templates/placeholder-manifest.md` for the full list, meanings, and the Blender example values).
-3. Rewrite `run_probe`'s per-tool assertions for the new app's tools (the engine stays as-is).
-4. Run the probe once and **seed the manual from that first report** — do not hand-write verdicts.
-5. Climb the interactive guide's ladder to get to all-green, filling each rung's detect/guide.
+4. Rewrite `run_probe`'s per-tool assertions for the new app's tools (the engine stays as-is).
+5. Run the probe once and **seed the manual from that first report** — do not hand-write verdicts.
+6. Climb the interactive guide's ladder to get to all-green, filling each rung's detect/guide.
 
 See `examples/blender.md` for a complete worked instantiation with every token's Blender value.
 

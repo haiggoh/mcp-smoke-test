@@ -44,3 +44,49 @@ def test_skill_md_names_the_five_templates():
               "APP-MCP-CAPABILITIES.md.tmpl", "PROJECT-NOTES.md.tmpl",
               "interactive-guide.md.tmpl"):
         assert t in body, f"SKILL.md must reference template {t}"
+
+
+# --- 2026-12-23: new-generation app MCPs (facade servers, TCC, hosted connectors) ---
+
+def test_skill_md_has_transport_shapes():
+    body = open(os.path.join(SKILL_DIR, "SKILL.md")).read()
+    assert "## Transport shapes" in body, "SKILL.md missing Transport shapes section"
+    for needle in ("single socket", "proxy", "OS scripting", "HTTP + OAuth"):
+        assert needle in body, f"Transport shapes must name: {needle}"
+
+
+def test_skill_md_tcc_rung():
+    body = open(os.path.join(SKILL_DIR, "SKILL.md")).read()
+    assert "CONSENT-PENDING" in body, "TCC consent rung must exist with its verdict"
+    assert "do javascript" in body, "TCC rung must name the scripting call"
+
+
+def test_skill_md_readback_rule():
+    body = open(os.path.join(SKILL_DIR, "SKILL.md")).read()
+    assert "never by its return text" in body, (
+        "the readback rule must be stated as a hard rule")
+
+
+def test_skill_md_names_probe_facade():
+    body = open(os.path.join(SKILL_DIR, "SKILL.md")).read()
+    assert "probe_facade.py.tmpl" in body, (
+        "the facade-server probe template must be named in the instantiation procedure")
+
+
+def test_description_covers_onboarding_phrasing():
+    text = open(os.path.join(SKILL_DIR, "SKILL.md")).read()
+    m = re.match(r"^---\n(.*?)\n---\n", text, re.S)
+    assert m, "SKILL.md must start with a YAML frontmatter fence"
+    description = re.search(r"^description:\s*(.+)$", m.group(1), re.M)
+    assert description, "description required"
+    for word in ("replace", "connector"):
+        assert word in description.group(1), (
+            f"description must cover onboarding language: '{word}'")
+
+
+def test_skill_md_client_not_allowed():
+    body = open(os.path.join(SKILL_DIR, "SKILL.md")).read()
+    assert "CLIENT-NOT-ALLOWED" in body, (
+        "hosted-connector client-allowlist verdict must exist")
+    assert "mcp-logs-" in body, (
+        "the rung must point at the client's MCP log, not the UI badge")
