@@ -1,0 +1,142 @@
+# === mcp-smoke-test template: probe_facade.py — no placeholder tokens; copy as-is ===
+"""Facade-server probe helpers for app-driving MCPs that hide their operations behind a
+small tool facade (Photoshop-MCP-IMT: `ps_catalog`, `ps_do`, ... reaching ~135 operations).
+
+Pure, unit-testable, stdlib-only: no I/O, no live app, no network. The live call that
+produces the catalog text (`ps_catalog`, read-only, no document needed) lives outside
+this module and is verified live separately.
+
+Why a separate probe: `tools/list` reports only the facade's ~10 tool names and hides the
+~135 operations reached via `ps_do {operation}`. Gate every call on the operation
+catalog returned by `ps_catalog`, never on `tools/list`.
+"""
+import json
+import os
+import plistlib
+import re
+
+__all__ = [
+    "catalog_operations",
+    "facade_gate",
+    "classify_automation",
+    "automation_commands",
+    "expected_version",
+    "assert_app_identity",
+]
+
+_NOT_DECLARED = "NOT-DECLARED"
+
+
+def catalog_operations(catalog_text: str) -> set[str]:
+    """Parse operation names from a `ps_catalog` response.
+
+    `ps_catalog` returns a JSON-RPC result whose content text lists operations grouped
+    by category, one per line:
+
+        category (N): op1, op2, op3
+
+    Raises ValueError on an empty catalog — an empty extraction is a failure and never a
+    pass (the probe must not report a capability map it never actually read).
+    """
+    if not catalog_text or not catalog_text.strip():
+        raise ValueError("ps_catalog returned an empty catalog")
+    # The JSON-RPC envelope may wrap the text; if the whole thing parses as JSON-RPC,
+    # unwrap content[0].text, otherwise treat catalog_text as the raw catalog body.
+    text = catalog_text.strip()
+    try:
+        envelope = json.loads(text)
+        if isinstance(envelope, dict) and "result" in envelope:
+            content = envelope["result"].get("content") or []
+            parts = [c.get("text", "") for c in content if c.get("type") == "text"]
+            text = "\n".join(parts).strip()
+    except (json.JSONDecodeError, KeyError, TypeError, AttributeError):
+        pass  # raw catalog body, parse as-is below
+    if not text.strip():
+        raise ValueError("ps_catalog returned an empty catalog")
+    ops: set[str] = set()
+    for line in text.splitlines():
+        line = line.strip()
+        if not line or ":" not in line:
+            continue
+        _, _, ops_part = line.partition(":")
+        for op in ops_part.split(","):
+            op = op.strip()
+            if op:
+                ops.add(op)
+    return ops
+
+
+def facade_gate(operation: str, ops: set[str]) -> str | None:
+    """Return None when `operation` may be called, else "NOT-DECLARED".
+
+    A tool the server does not declare cannot work; calling it only yields a validation
+    error that is not a capability verdict. Gate on the catalog, not on tools/list.
+    """
+    if operation not in ops:
+        return _NOT_DECLARED
+    return None
+
+
+def classify_automation(name_rc: int, script_rc: int) -> str:
+    """Classify the two-call macOS Automation (TCC) consent check.
+
+    The name check (`tell application X to get name`) and the script check
+    (`do javascript "app.version"`) are run separately:
+
+    - (0, 0)        -> "OK"               both answered
+    - (0, 124)      -> "CONSENT-PENDING"  name answers, script times out -> hidden
+                                              consent dialog, not a busy app
+    - (name!=0, *)  -> "APP-UNREACHABLE"  name check failed
+    - (0, other)    -> "SCRIPT-ERROR"     script failed for another reason
+    """
+    if name_rc != 0:
+        return "APP-UNREACHABLE"
+    if script_rc == 0:
+        return "OK"
+    if script_rc == 124:
+        return "CONSENT-PENDING"
+    return "SCRIPT-ERROR"
+
+
+def automation_commands(app_name: str, timeout_s: int = 10) -> tuple[list[str], list[str]]:
+    """Build the two argv lists for the TCC consent check.
+
+    Name check:    osascript -e 'tell application "<app_name>" to get name'
+    Script check:  timeout <timeout_s> osascript -e 'tell app "<app_name>" to do javascript "app.version"'
+
+    `timeout` wraps the script call so a hidden consent dialog (which hangs the script)
+    surfaces as rc 124 instead of blocking forever. Callers drain stderr to a FILE, not
+    an unread pipe (the probe-reliability rule).
+    """
+    name_cmd = [
+        "osascript", "-e",
+        f'tell application "{app_name}" to get name',
+    ]
+    script_cmd = [
+        "timeout", str(timeout_s), "osascript", "-e",
+        f'tell application "{app_name}" to do javascript "app.version"',
+    ]
+    return name_cmd, script_cmd
+
+
+def expected_version(app_path: str) -> str:
+    """Read `CFBundleShortVersionString` from `<app_path>/Contents/Info.plist` via plistlib."""
+    plist_path = os.path.join(app_path, "Contents", "Info.plist")
+    with open(plist_path, "rb") as f:
+        plist = plistlib.load(f)
+    return str(plist["CFBundleShortVersionString"])
+
+
+def assert_app_identity(reported_version: str, expected: str) -> None:
+    """Fail unless the major.minor of `reported_version` matches `expected`.
+
+    Photoshop 2026 and Beta share the bundle id `com.adobe.Photoshop`, so a server is
+    bound to one app binary by `PHOTOSHOP_PATH`. The probe must assert which app answered
+    before any verdict, or results get attributed to the wrong version.
+    """
+    m = re.match(r"(\d+)\.(\d+)", reported_version)
+    e = re.match(r"(\d+)\.(\d+)", expected)
+    if not m or not e:
+        raise AssertionError(f"identity mismatch: expected {expected}, answered {reported_version}")
+    if (int(m.group(1)), int(m.group(2))) != (int(e.group(1)), int(e.group(2))):
+        raise AssertionError(f"identity mismatch: expected {expected}, answered {reported_version}")

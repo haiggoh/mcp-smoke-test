@@ -1,0 +1,23 @@
+action (2): execute_script, play_action
+adjust (7): adjust_brightness_contrast, adjust_curves, adjust_hue_saturation, auto_contrast, auto_levels, desaturate, invert
+artboard (4): create_artboard, export_artboards, list_artboards, set_active_artboard
+color (5): adjust_exposure, adjust_vibrance, apply_gradient_map, apply_lut, apply_photo_filter
+data (3): generate_from_datasets, import_datasets, list_datasets
+document (6): close_document, create_document, get_document_info, list_documents, save_document, set_active_document
+export (1): export_as
+filter (6): apply_gaussian_blur, apply_high_pass, apply_motion_blur, apply_noise, apply_sharpen, apply_smart_blur
+generative (6): generate_image, generative_expand, generative_fill, generative_remove, generative_upscale, sky_replacement
+history (3): get_history, redo, undo
+image (4): crop_document, open_image, place_image, resize_image
+layer (20): create_layer, create_text_layer, delete_layer, duplicate_layer, fill_layer, flatten_image, get_layers, merge_visible_layers, move_layer_down, move_layer_to_bottom, move_layer_to_position, move_layer_to_top, move_layer_up, rasterize_layer, rename_layer, select_layer_by_name, set_layer_blend_mode, set_layer_locked, set_layer_opacity, set_layer_visibility
+mask (3): apply_gradient_mask, create_clipping_mask, release_clipping_mask
+neural (1): neural_filter
+other (2): get_version, ping
+selection (15): apply_layer_mask, content_aware_fill, contract_selection, create_layer_mask, delete_layer_mask, deselect, expand_selection, feather_selection, get_selection_bounds, invert_selection, save_selection, select_all, select_ellipse, select_rectangle, select_subject
+smart_object (4): convert_to_smart_object, create_smart_object_via_copy, edit_smart_object_contents, replace_smart_object_contents
+stack (1): image_stack
+state (3): get_capabilities, get_preview, get_state
+style (1): apply_layer_style
+text (7): list_fonts, set_text_alignment, set_text_color, set_text_font, set_text_ranges, set_text_style, update_text_content
+transform (5): distort_layer, fit_layer_to_document, move_layer, rotate_layer, scale_layer
+recipe (16): apply_color_grade, batch_mockup_replace, batch_watermark, csv_to_cards, dodge_burn, enhance_portrait, export_social_variants, frequency_separation, gradient_fade, organize_layers, passport_photo, prepare_for_web, remove_background, remove_distraction, sky_blend, split_carousel

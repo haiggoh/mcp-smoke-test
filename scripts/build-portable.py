@@ -64,6 +64,7 @@ COPY_FILES = [
     "skills/mcp-smoke-test/templates/interactive-guide.md.tmpl",
     "skills/mcp-smoke-test/templates/placeholder-manifest.md",
     "skills/mcp-smoke-test/templates/probe-capabilities.py.tmpl",
+    "skills/mcp-smoke-test/templates/probe_facade.py.tmpl",
     "skills/mcp-smoke-test/templates/probe_helpers.py.tmpl",
     "skills/mcp-smoke-test/templates/test-APP.sh.tmpl",
 ]

@@ -1,0 +1,5 @@
+{
+  "ok": false,
+  "code": "photoshop_busy",
+  "message": "Photoshop busy: it is not responding to scripts — a modal dialog or progress bar is open, or a tool is busy (e.g. Object Selection in search mode). Tell the user to close the dialog / wait for it to finish / switch to another tool, then retry. Do not repeat the same call blindly."
+}
