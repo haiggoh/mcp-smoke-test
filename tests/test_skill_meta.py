@@ -108,3 +108,10 @@ def test_photoshop_examples():
     assert ":3001" not in photo, "photoshop.md must not describe the dead proxy setup"
     hist = open(os.path.join(EXAMPLES_DIR, "photoshop-adb-mcp-historical.md")).read()
     assert hist.startswith("> **HISTORICAL"), "historical example must lead with the HISTORICAL banner"
+
+
+def test_hosted_example():
+    from conftest import EXAMPLES_DIR
+    adobe = open(os.path.join(EXAMPLES_DIR, "adobe-for-creativity.md")).read()
+    for needle in ("HTTP + OAuth", "/mcp", "credits", "asset_share_link"):
+        assert needle in adobe, f"adobe example missing: {needle}"
