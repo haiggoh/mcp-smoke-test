@@ -16,9 +16,9 @@
 - New worked example `examples/adobe-for-creativity.md` (shape D, hosted HTTP+OAuth,
   CLIENT-NOT-ALLOWED, documented-only — the Adobe endpoint returns a bare 403 to non-desktop
   clients and there are no plans to support Claude Code CLI).
-- `tests/test_probe_facade.py`, `tests/test_skill_meta.py`: 10 new tests (catalog gate, TCC
+- `tests/test_probe_facade.py`, `tests/test_skill_meta.py`: 20 new tests (catalog gate, TCC
   split, app identity, transport shapes, readback rule, client-not-allowed, scenario template,
-  hosted example).
+  hosted example); suite receipt 68 passed vs 48 baseline, EXIT:0.
 
 ### Changed
 
