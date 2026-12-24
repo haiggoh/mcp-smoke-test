@@ -108,6 +108,7 @@ def test_app_identity_mismatch_fails(tmp_path):
     mod = _load_probe_facade(tmp_path)
     with pytest.raises(AssertionError, match="identity mismatch"):
         mod.assert_app_identity("27.1.0", "28.2")
+        mod.assert_app_identity("28.1.0", "28.2")  # minor-only mismatch still fails
     mod.assert_app_identity("28.2.0 20261201", "28.2")  # major.minor match passes
 
 
