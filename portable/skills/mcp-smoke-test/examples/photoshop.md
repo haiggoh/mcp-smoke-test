@@ -43,6 +43,16 @@ The server exposes ~10 tool names via `tools/list` but ~135 operations through `
 | Grouping | Works only via `ps_execute_script` (`layerSets.add` + `move`). |
 | `apply_color_grade teal_orange` | Weak result. |
 
+## Scenario: Ascending Falls mini
+
+Filled from `SCENARIO.md.tmpl` (8 rows, cleanup last). Source plate is the cliffs image from
+`~/surreal-waterfall/` — read-only, never opened for editing. The scenario
+document is `mst-scenario-<pid>`, closed without saving; the temp PNG is removed; `openDocumentCount`
+is confirmed back to its pre-run value.
+
+Row 6 is the known-bad delete_layer_mask case: expect PARTIAL (`hasUserMask` still true) while the
+server bug stands; if it reads WORKS, the upstream bug was fixed and this gotcha is updated.
+
 ## Status
 
 2026-12-23 waterfall re-run, ~45 ops, zero errors; probe not yet instantiated (Task 6).

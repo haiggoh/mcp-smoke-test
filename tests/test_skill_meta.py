@@ -115,3 +115,15 @@ def test_hosted_example():
     adobe = open(os.path.join(EXAMPLES_DIR, "adobe-for-creativity.md")).read()
     for needle in ("HTTP + OAuth", "/mcp", "credits", "asset_share_link"):
         assert needle in adobe, f"adobe example missing: {needle}"
+
+
+def test_scenario_template_and_instance():
+    from conftest import TEMPLATES, EXAMPLES_DIR
+    tmpl = open(os.path.join(TEMPLATES, "SCENARIO.md.tmpl")).read()
+    assert "{{" not in tmpl, "scenario template must be token-free"
+    for header in ("Readback", "Known-bad"):
+        assert header in tmpl, f"scenario template missing column header: {header}"
+    photo = open(os.path.join(EXAMPLES_DIR, "photoshop.md")).read()
+    assert "## Scenario: Ascending Falls mini" in photo, "photoshop.md missing scenario section"
+    assert "delete_layer_mask" in photo, "scenario references the known-bad delete_layer_mask row"
+    assert "without saving" in photo, "scenario cleanup closes the doc without saving"

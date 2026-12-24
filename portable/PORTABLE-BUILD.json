@@ -53,13 +53,14 @@
   ],
   "files": {
     ".claude-plugin/plugin.json": "7d6ec6c9437300e751d0f972eb52f52136ad5a41bafaf721582957d8ffe44674",
-    "skills/mcp-smoke-test/SKILL.md": "9c46f4825f5727ce3bfcbb3e0b2ecacccce674dfc65f1ee298af4112391b1c15",
+    "skills/mcp-smoke-test/SKILL.md": "5e9bf4c2a943616e5cdf478193c3e6862f75b3cab52feb05c313f0a6dafdb3c9",
     "skills/mcp-smoke-test/examples/adobe-for-creativity.md": "c1d2a483f1bd18054e3e6eb5a6298f0110e86314bfcf00855e0172bb7bf44124",
     "skills/mcp-smoke-test/examples/blender.md": "2e4fcbcd0885d43b8a59a2b8c09084dfb3c623b98f259686036d00c36832c10c",
     "skills/mcp-smoke-test/examples/photoshop-adb-mcp-historical.md": "f35e374caec3fb728e4483ff4b391eadca4a147c9cccc3c26afea188ebdab409",
-    "skills/mcp-smoke-test/examples/photoshop.md": "da55972c92e23317078a9364143fb848f69474c4b470720928fa20e153614769",
+    "skills/mcp-smoke-test/examples/photoshop.md": "827bad200f6f50790e4c5e32ae6fdb182ff6ceae7a956f347dcc3f2d548d1b33",
     "skills/mcp-smoke-test/templates/APP-MCP-CAPABILITIES.md.tmpl": "9e0f340c970c54a940bb7823168268ab9aaf608f768fd0b6b670f74ca159e22c",
     "skills/mcp-smoke-test/templates/PROJECT-NOTES.md.tmpl": "7963ac80e4d76b0548398c919fa071eb6c1574e3ccc45b7df020b093e256a76b",
+    "skills/mcp-smoke-test/templates/SCENARIO.md.tmpl": "4b0db48e2c1b08e169ea902d81fd70134fa7a7b16ebb346f233e882119920527",
     "skills/mcp-smoke-test/templates/interactive-guide.md.tmpl": "348fb65fd1079d429ca54b8331325c2d6c8854a29e7632116d8bb9fa4e2729a6",
     "skills/mcp-smoke-test/templates/placeholder-manifest.md": "b02f7c05dc60ed1100ae426a96d3ba31e3740969a907fd47787d93773c898b5f",
     "skills/mcp-smoke-test/templates/probe-capabilities.py.tmpl": "e5c0e8d8bca08ca80f9ba38a7e38175937c860fb6537b8481ada4bd9181c1e33",
@@ -68,7 +69,7 @@
     "skills/mcp-smoke-test/templates/test-APP.sh.tmpl": "e97c5ae74231e483ee84f896627a8655911eaf1425905b3e4e62314c55b6a443"
   },
   "schema": "haiggoh-portable-build/1",
-  "source_commit": "38f94d6a63de80046b2710e46590f72ae00a6033",
+  "source_commit": "8357c90cc457ee8a492b0f4429f70f773ab4680c",
   "source_repo": "haiggoh/mcp-smoke-test",
   "transform_version": "1"
 }

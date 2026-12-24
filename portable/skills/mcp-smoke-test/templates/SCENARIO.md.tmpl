@@ -1,0 +1,18 @@
+# Scenario template — token-free skeleton
+
+Each row is one scenario step: the call, the readback (through an independent path
+never the call's own return text), the expected value, and a known-bad expectation
+where one exists. The final row is cleanup. Replace the `<pid>` placeholder with a
+process-unique suffix so parallel runs never collide, and close the scenario
+document without saving.
+
+| # | Step | Call | Readback (independent path) | Expected | Known-bad |
+|---|------|------|-----------------------------|----------|-----------|
+| 1 | Create a scratch document | `create_document` 1920×1080 named `mst-scenario-<pid>` | doc size via `ps_get_state` | 1920×1080 | — |
+| 2 | Place a plate | `place_image` from the read-only source plate | layer bounds via `ps_execute_script` | height 1080 (canvas-fitted), not native size | fit-to-canvas auto-scales |
+| 3 | Scale before cutout | scale the character layer to target size | layer bounds match target | bounds match target | — |
+| 4 | Cutout | `ps_recipe remove_background` | `hasUserMask` via `ps_execute_script`; mask-selection bounds strictly inside layer bounds | `hasUserMask` true; mask inside layer | — |
+| 5 | Group layers | `ps_execute_script` (`layerSets.add` + `move`) | `layerSets.length` +1 via `ps_execute_script`; children inside the set | group count +1 | — |
+| 6 | Known-bad row: delete layer mask | `ps_do delete_layer_mask` | `hasUserMask` still true via `ps_execute_script` | PARTIAL — server reports success but state unchanged | false success "Layer mask deleted" while `hasUserMask` stays true |
+| 7 | Export frame | `ps_export_frame` PNG to `/tmp/mst-scenario-<pid>.png` | file exists at 1920×1080 via filesystem stat | file exists, 1920×1080 | — |
+| 8 | Cleanup | close scenario document without saving; remove temp PNG | `openDocumentCount` back to pre-run value via `ps_get_state` | count restored; PNG removed | — |

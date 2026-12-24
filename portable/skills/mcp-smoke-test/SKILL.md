@@ -109,6 +109,13 @@ error."** Return status lies for exactly the broken commands you care about. For
 Add instance-specific statuses only when they carry real meaning — e.g. Blender needed
 `FIXED-PENDING-RELOAD` (the fix is on disk but the running add-on hasn't been reloaded).
 
+A scenario is an ordered end-to-end build of a throw-away composite (see `SCENARIO.md.tmpl`).
+Every row has a readback through an independent path — never the call's own return text — plus a
+known-bad expectation where one exists, and a cleanup row. Scenarios catch what per-tool probes
+miss: interaction side effects (place → scale → cutout order), auto-fit results, and false-success
+operations. Row 6 of the Photoshop scenario is the known-bad `delete_layer_mask` case: it reports
+PARTIAL while the server bug stands, never WORKS.
+
 ## Probe-reliability rules
 
 These are hard-won; ignore them and the probe lies or hangs:
