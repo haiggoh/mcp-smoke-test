@@ -65,6 +65,14 @@ def test_skill_md_readback_rule():
     body = open(os.path.join(SKILL_DIR, "SKILL.md")).read()
     assert "never by its return text" in body, (
         "the readback rule must be stated as a hard rule")
+    assert "delete_layer_mask" in body and "hasUserMask" in body, (
+        "the false-success worked example must stay pinned next to the readback rule")
+
+
+def test_skill_md_signing_in_again_cannot_fix_it():
+    body = open(os.path.join(SKILL_DIR, "SKILL.md")).read()
+    assert "signing in again cannot fix it" in body, (
+        "CLIENT-NOT-ALLOWED must note that re-signing cannot fix it")
 
 
 def test_skill_md_names_probe_facade():
@@ -90,3 +98,13 @@ def test_skill_md_client_not_allowed():
         "hosted-connector client-allowlist verdict must exist")
     assert "mcp-logs-" in body, (
         "the rung must point at the client's MCP log, not the UI badge")
+
+
+def test_photoshop_examples():
+    from conftest import EXAMPLES_DIR
+    photo = open(os.path.join(EXAMPLES_DIR, "photoshop.md")).read()
+    for needle in ("ps_catalog", "PHOTOSHOP_PATH", "delete_layer_mask", "CONSENT-PENDING"):
+        assert needle in photo, f"photoshop.md missing: {needle}"
+    assert ":3001" not in photo, "photoshop.md must not describe the dead proxy setup"
+    hist = open(os.path.join(EXAMPLES_DIR, "photoshop-adb-mcp-historical.md")).read()
+    assert hist.startswith("> **HISTORICAL"), "historical example must lead with the HISTORICAL banner"

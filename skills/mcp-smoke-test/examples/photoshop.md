@@ -1,40 +1,48 @@
-# Worked example — Adobe Photoshop MCP (the origin instance)
+# Worked example — Photoshop-MCP-IMT (direct OS-scripting shape C)
 
-The Photoshop MCP is where this method was **born** (before it was generalized against Blender and
-extracted into this skill). Instance repo: `~/mcp-servers/adobe-mcp/` (fork of
-`stewberticus/adobe-mcp`, itself a fork of `mikechambers/adb-mcp`). It has the full artifact set —
-`test-photoshop.sh`, `probe-capabilities.py`, `PHOTOSHOP-MCP-CAPABILITIES.md`, `PROJECT-NOTES.md`,
-and (now) `interactive-guide.md` built by instantiating this skill.
+Instance repo: `~/mcp-servers/photoshop-mcp-imt/` (npx `@immersive-media-technologies/photoshop-mcp-imt@1.1.4`). This is the canonical Photoshop instance; the old adb-mcp setup is kept as [`photoshop-adb-mcp-historical.md`](photoshop-adb-mcp-historical.md).
 
-## Placeholder values (where they map cleanly)
+## Placeholder values
 
 | Token | Photoshop value |
 |---|---|
-| `MCP_SERVER_ARGV` | `["<repo>/.venv/bin/adobe-photoshop"]` (a venv console-script, not `uvx`) |
-| `MCP_SERVER_ENV` | `{"PATH": "/usr/bin:/bin", "PROXY_URL": "http://localhost:3001", "APPLICATION": "photoshop"}` |
-| `STDERR_LOG` | `/tmp/probe-mcp-stderr.log` |
-| `SMOKE_CALL` | `get_documents` |
-| `INSTANCE_REPO` | `~/mcp-servers/adobe-mcp` |
-| `APP_CONFIG_DIR` | *(diverges)* Photoshop has no per-user config-version dir; version detection instead globs `/Applications` for `Adobe Photoshop*.app` and reads `CFBundleShortVersionString` (flag `< 26.0`). |
+| `MCP_SERVER_ARGV` | `["npx","-y","@immersive-media-technologies/photoshop-mcp-imt@1.1.4"]` |
+| `MCP_SERVER_ENV` | `PATH`, `PS_MCP_FACADE=1`, `PHOTOSHOP_PATH` (plus the usual `PATH` passthrough) |
+| `SMOKE_CALL` | `ps_get_state` |
+| `APP_CONFIG_DIR` | *(diverges per app binary)* versions read from `/Applications/Adobe Photoshop *.app/Contents/Info.plist` `CFBundleShortVersionString` |
 
-## Where Photoshop diverges from the single-socket shape (honest edges of the generalization)
+Two registrations at local scope in `~/3d-studio` (`~/.claude.json` → `projects.<~/3d-studio>.mcpServers`), both running `npx -y @immersive-media-technologies/photoshop-mcp-imt@1.1.4` with env `PS_MCP_FACADE=1`:
 
-- **3-tier transport, not one socket.** Claude → `adobe-photoshop` MCP server → **Node proxy on
-  `:3001`** → in-app **UXP panel**. So the prereq ladder has an extra rung (proxy *and* panel), and
-  the connectivity check is `get_documents` returning something other than `No clients registered`.
-- **Reload loop is the UXP Developer Tool**, not an add-on checkbox: after a plugin-code edit the
-  user Reloads in UXP DT and re-Connects the panel (the analogue of Blender's add-on reload).
-- **The probe spawns a venv console-script**, and passes `PROXY_URL`/`APPLICATION` env (vs Blender's
-  bare `uvx` + PATH-only env). The engine (stderr-to-file drain, reader thread, retry/fail-fast,
-  functional before/after asserts) is identical.
-- **Sensei cutouts may depend on network** (`select_subject`/`remove_background` can call Adobe
-  cloud) — mark INCONCLUSIVE on a restricted network rather than BROKEN, and check the Select
-  Subject Device-vs-Cloud setting. See the instance's `PHOTOSHOP-MCP-CAPABILITIES.md`.
+- `photoshop` → `PHOTOSHOP_PATH=/Applications/Adobe Photoshop (Beta)/Adobe Photoshop (Beta).app` (Beta 28.2 — the exercised app)
+- `photoshop-2026` → `PHOTOSHOP_PATH=/Applications/Adobe Photoshop 2026/Adobe Photoshop 2026.app`
 
-## Status of the Photoshop instance (2026-07-12)
+Both share bundle id `com.adobe.Photoshop`, so a server is bound to one app by `PHOTOSHOP_PATH` — one registration per app, and the probe asserts which app answered before any verdict.
 
-- Probe last clean run (home wifi): **31 WORKS / 3 PARTIAL / 3 BROKEN**. Cutouts work on a smart
-  object; BROKEN: `clear_selection`, `create_gradient_layer_style`, `group_layers`.
-- Local branch `fix/place-image-and-capability-tooling` (unpushed) holds a `place_image` fix + the
-  packaging fixes + the probe/manual/tooling. Publish route (upstream PR vs doctor tool) is a
-  pending decision. Corporate-wifi cutout re-test is pending (needs that network).
+## Prereq ladder (shape C)
+
+1. MCP enabled in the project's MCP settings (`PS_MCP_FACADE=1`).
+2. App running.
+3. **Rung 2b — OS automation consent (TCC), shape C only, DETECT:** the two-call split:
+   - name check: `osascript -e 'tell application "<app_name>" to get name'`
+   - script check: `do javascript "app.version"` wrapped in `timeout <timeout_s>`
+   Name answers + script times out (rc 124) = `CONSENT-PENDING` — a hidden macOS Automation consent dialog, not a busy app. Look for the dialog; never trust a "busy/modal" error. Name fails = `APP-UNREACHABLE`.
+4. (optional) UXP bridge.
+5. Smoke call `ps_get_state` + app identity: `expected_version` from the app's Info.plist vs the reported version, asserted via `assert_app_identity` before any verdict (Beta and 2026 share bundle id).
+
+## Facade notes
+
+The server exposes ~10 tool names via `tools/list` but ~135 operations through `ps_do {operation}` — gate on the operation catalog (`ps_catalog` + `catalog_operations` / `facade_gate`), not on `tools/list`. Call operations via `ps_do`, preferring the `ps_skill` router.
+
+## Gotchas table (from the 2026-12-23 runbook)
+
+| Gotcha | Behaviour |
+|---|---|
+| `place_image` auto-fits to canvas | The placed layer's height is 1080 (canvas-fitted), not its native size — scale before `remove_background`, not after. |
+| `delete_layer_mask` false success | Returns "Layer mask deleted" but `hasUserMask` stays true; report PARTIAL, never WORKS (verified via `ps_execute_script` readback). |
+| `recipe_gradient_fade` | Refuses a smart object that already has a mask. |
+| Grouping | Works only via `ps_execute_script` (`layerSets.add` + `move`). |
+| `apply_color_grade teal_orange` | Weak result. |
+
+## Status
+
+2026-12-23 waterfall re-run, ~45 ops, zero errors; probe not yet instantiated (Task 6).

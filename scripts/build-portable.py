@@ -59,6 +59,7 @@ COPY_FILES = [
     "skills/mcp-smoke-test/SKILL.md",
     "skills/mcp-smoke-test/examples/blender.md",
     "skills/mcp-smoke-test/examples/photoshop.md",
+    "skills/mcp-smoke-test/examples/photoshop-adb-mcp-historical.md",
     "skills/mcp-smoke-test/templates/APP-MCP-CAPABILITIES.md.tmpl",
     "skills/mcp-smoke-test/templates/PROJECT-NOTES.md.tmpl",
     "skills/mcp-smoke-test/templates/interactive-guide.md.tmpl",
