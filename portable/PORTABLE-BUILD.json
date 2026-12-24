@@ -52,7 +52,7 @@
     }
   ],
   "files": {
-    ".claude-plugin/plugin.json": "7d6ec6c9437300e751d0f972eb52f52136ad5a41bafaf721582957d8ffe44674",
+    ".claude-plugin/plugin.json": "20eef5c0f7b1f1df4dce94ff98b8045d60ce934cabfdfb6b82a57760f97e0ede",
     "skills/mcp-smoke-test/SKILL.md": "5e9bf4c2a943616e5cdf478193c3e6862f75b3cab52feb05c313f0a6dafdb3c9",
     "skills/mcp-smoke-test/examples/adobe-for-creativity.md": "c1d2a483f1bd18054e3e6eb5a6298f0110e86314bfcf00855e0172bb7bf44124",
     "skills/mcp-smoke-test/examples/blender.md": "2e4fcbcd0885d43b8a59a2b8c09084dfb3c623b98f259686036d00c36832c10c",
@@ -69,7 +69,7 @@
     "skills/mcp-smoke-test/templates/test-APP.sh.tmpl": "e97c5ae74231e483ee84f896627a8655911eaf1425905b3e4e62314c55b6a443"
   },
   "schema": "haiggoh-portable-build/1",
-  "source_commit": "8357c90cc457ee8a492b0f4429f70f773ab4680c",
+  "source_commit": "4efd5712aa3d93d78a60b2ec2c7c6fb016a9a575",
   "source_repo": "haiggoh/mcp-smoke-test",
   "transform_version": "1"
 }

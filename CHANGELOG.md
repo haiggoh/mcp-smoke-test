@@ -1,5 +1,32 @@
 # Changelog
 
+## [0.3.0] — 2026-12-24
+
+### Added — new-generation app MCPs (facade + hosted servers)
+
+- `templates/probe_facade.py.tmpl`: facade gating (`catalog_operations`/`facade_gate` on the
+  operation catalog, not `tools/list`), the two-call macOS Automation (TCC) consent check with
+  the `CONSENT-PENDING` verdict, and `expected_version`/`assert_app_identity` for app identity
+  (Beta and 2026 Photoshop share bundle id `com.adobe.Photoshop`, bound by `PHOTOSHOP_PATH`).
+- `templates/SCENARIO.md.tmpl`: token-free end-to-end scenario skeleton with per-row readback
+  through an independent path and known-bad expectations (e.g. `delete_layer_mask` → PARTIAL).
+- New worked example `examples/photoshop.md` (shape C, Photoshop-MCP-IMT, two local registrations
+  bound by `PHOTOSHOP_PATH`); `examples/photoshop-adb-mcp-historical.md` keeps the old adb-mcp
+  setup behind a HISTORICAL banner.
+- New worked example `examples/adobe-for-creativity.md` (shape D, hosted HTTP+OAuth,
+  CLIENT-NOT-ALLOWED, documented-only — the Adobe endpoint returns a bare 403 to non-desktop
+  clients and there are no plans to support Claude Code CLI).
+- `tests/test_probe_facade.py`, `tests/test_skill_meta.py`: 10 new tests (catalog gate, TCC
+  split, app identity, transport shapes, readback rule, client-not-allowed, scenario template,
+  hosted example).
+
+### Changed
+
+- `SKILL.md`: transport shapes (single socket / proxy+panel / OS scripting / HTTP+OAuth), TCC
+  rung 2b, readback rule ("verify by reading state back, never by its return text"), facade +
+  multi-app + hosted-server guidance; trigger description now covers onboarding phrasing.
+- `SKILL.md` description now matches onboarding language ("replace", "connector").
+
 ## [0.2.4] — 2026-11-15
 
 ### Added — Phase 3 Wave A: committed portable package (COORDINATION C1/C2)
