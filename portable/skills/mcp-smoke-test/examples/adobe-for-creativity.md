@@ -37,7 +37,7 @@ docs, v3.2.0, never called on this route).
 
 **Verdict:** this connector complements Photoshop-MCP-IMT; it does not replace it. It cannot open, edit, or save a local `.psd` in place (not `ascending-falls*.psd`). The cheap non-destructive live check once signed in: `adobe_mandatory_init` then one `font_search`.
 
-**Live blocker (verified 2026-12-24):** an unauthenticated `initialize` POST to `https://adobe-creativity.adobe.io/mcp` returns a bare `HTTP/2 403` (`server: adobe`, no `WWW-Authenticate`), and `/.well-known/oauth-protected-resource` returns 200. Adobe's skills README states the client must be the Claude desktop app or Claude Cowork — every other client, Claude Code CLI included, gets a bare 403, and there are no plans to support the CLI (adobe/skills#184, #225, #391). So on this third-party route the connector is **CLIENT-NOT-ALLOWED**, documented-only below; no live calls were made.
+**Live blocker (verified 2026-12-24):** an unauthenticated `initialize` POST to `https://adobe-creativity.adobe.io/mcp` returns a bare `HTTP/2 403` (`server: adobe`, no `WWW-Authenticate`), and `/.well-known/oauth-protected-resource` returns 200. Adobe's skills README states the client must be the Claude desktop app or Claude Cowork — every other client, Claude Code CLI included, gets a bare 403, and there are no plans to support the CLI (adobe/skills#184, #225, #391). So on this third-party route the connector is **CLIENT-NOT-ALLOWED**, documented-only below; no live calls were made. Note: "the desktop app works" is verified only for Adobe's supported builds — this machine's third-party desktop build (`claude-desktop-3p` User-Agent in the client log) is unverified and, like the CLI, assumed refused by Adobe's allowlist.
 
 ## Never-call list
 
