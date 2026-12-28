@@ -56,3 +56,27 @@ server bug stands; if it reads WORKS, the upstream bug was fixed and this gotcha
 ## Status
 
 2026-12-23 waterfall re-run, ~45 ops, zero errors; probe not yet instantiated (Task 6).
+
+2026-12-28 live scenario run on **Photoshop Beta 28.2.0** (`photoshop` registration only; 2026 not
+exercised). Driven over stdio JSON-RPC against the registered server; every readback via
+`osascript … do javascript` (or `sips` for files), never the server's return text.
+
+- TCC split: name rc 0, script rc 0 → no consent pending.
+- Identity: `ps_get_state` with no document open returns only `{hasDocument, openDocumentCount}` —
+  **no version**. Get it through the server with `ps_execute_script "return app.version"` →
+  `28.2.0` from `/Applications/Adobe Photoshop (Beta)`; plist `28.2.0`; `assert_app_identity` OK,
+  planted `27.3.0` raises.
+
+| # | Step | Verdict | Readback |
+|---|---|---|---|
+| 1 | new doc `mst-scenario-<pid>` | WORKS | 1920×1080, documents 1. `create_document` has no name arg, so the doc is made via `ps_execute_script` `documents.add(…, name)` |
+| 2 | `place_image` cliffs (native 1920×2273) | WORKS (gotcha holds) | smart object 912×1080 — canvas-fitted |
+| 3 | place character + `scale_layer` 935.06 % | WORKS | placed 115×77 (low-dpi gotcha), scaled 1075×720 |
+| 4 | `ps_recipe remove_background` | WORKS | `hasUserMask` true; masked extent 543×399 vs unmasked 1075×720. `layer.bounds` is mask-aware — compare against bounds read with the mask disabled. Center-scaling from a (0,0) place left the layer 480/321 px off-canvas, so strict-inside held on the right edge only: move the layer onto the canvas before the cutout |
+| 5 | group via `ps_execute_script` | WORKS | layerSets 0→1, children `cliffs, character` |
+| 6 | `ps_do delete_layer_mask` (known-bad) | **PARTIAL** — bug stands | server "Layer mask deleted"; `hasUserMask` true before and after |
+| 7 | `ps_export_frame` PNG | WORKS | file absent→present, png 1920×1080; doc still unsaved |
+| 8 | `close_document save:false`, rm PNG | WORKS | documents 1→0, PNG gone |
+
+Receipts: `openDocumentCount` 0 before == 0 after; `ascending-falls*.psd` `stat -f %m`
+1798019616 / 1798018514 unchanged; no file in `surreal-waterfall/` newer than the run start.
