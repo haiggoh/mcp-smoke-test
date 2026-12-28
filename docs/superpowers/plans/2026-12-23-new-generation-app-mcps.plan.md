@@ -1,6 +1,6 @@
 # mcp-smoke-test for the new generation of app MCPs — Implementation Plan
 
-**Status:** approved
+**Status:** draft
 
 > **Lasting Plans:** when every task below is done, set the Status line to `completed` by running `lasting-plans complete "docs/superpowers/plans/2026-12-23-new-generation-app-mcps.plan.md"` as the closing step.
 
