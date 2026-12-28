@@ -46,7 +46,7 @@ The server exposes ~10 tool names via `tools/list` but ~135 operations through `
 ## Scenario: Ascending Falls mini
 
 Filled from `SCENARIO.md.tmpl` (8 rows, cleanup last). Source plate is the cliffs image from
-`~/surreal-waterfall/` — read-only, never opened for editing. The scenario
+`~/ClaudeWorkspace/surreal-waterfall/` — read-only, never opened for editing. The scenario
 document is `mst-scenario-<pid>`, closed without saving; the temp PNG is removed; `openDocumentCount`
 is confirmed back to its pre-run value.
 

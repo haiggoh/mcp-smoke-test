@@ -57,7 +57,7 @@
     "skills/mcp-smoke-test/examples/adobe-for-creativity.md": "c1d2a483f1bd18054e3e6eb5a6298f0110e86314bfcf00855e0172bb7bf44124",
     "skills/mcp-smoke-test/examples/blender.md": "2e4fcbcd0885d43b8a59a2b8c09084dfb3c623b98f259686036d00c36832c10c",
     "skills/mcp-smoke-test/examples/photoshop-adb-mcp-historical.md": "f35e374caec3fb728e4483ff4b391eadca4a147c9cccc3c26afea188ebdab409",
-    "skills/mcp-smoke-test/examples/photoshop.md": "827bad200f6f50790e4c5e32ae6fdb182ff6ceae7a956f347dcc3f2d548d1b33",
+    "skills/mcp-smoke-test/examples/photoshop.md": "2f3bedd7ceedd779c703413b2209fe6b2cf2b3a162b5e0923d27b05d34246669",
     "skills/mcp-smoke-test/templates/APP-MCP-CAPABILITIES.md.tmpl": "9e0f340c970c54a940bb7823168268ab9aaf608f768fd0b6b670f74ca159e22c",
     "skills/mcp-smoke-test/templates/PROJECT-NOTES.md.tmpl": "7963ac80e4d76b0548398c919fa071eb6c1574e3ccc45b7df020b093e256a76b",
     "skills/mcp-smoke-test/templates/SCENARIO.md.tmpl": "4b0db48e2c1b08e169ea902d81fd70134fa7a7b16ebb346f233e882119920527",
@@ -69,7 +69,7 @@
     "skills/mcp-smoke-test/templates/test-APP.sh.tmpl": "e97c5ae74231e483ee84f896627a8655911eaf1425905b3e4e62314c55b6a443"
   },
   "schema": "haiggoh-portable-build/1",
-  "source_commit": "4efd5712aa3d93d78a60b2ec2c7c6fb016a9a575",
+  "source_commit": "2303097982f4d99109c00a840f66320dea49c3a5",
   "source_repo": "haiggoh/mcp-smoke-test",
   "transform_version": "1"
 }
