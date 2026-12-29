@@ -1,6 +1,6 @@
 # mcp-smoke-test for the new generation of app MCPs — Implementation Plan
 
-**Status:** draft
+**Status:** completed (2026-12-29 — all tasks done; v0.3.0 merged, tagged, released, plugin refreshed. `lasting-plans complete` does not cover repo-local plans — `sync` scans `~/.claude/plans` only — so the Status line is set directly per this note.)
 
 > **Lasting Plans:** when every task below is done, set the Status line to `completed` by running `lasting-plans complete "docs/superpowers/plans/2026-12-23-new-generation-app-mcps.plan.md"` as the closing step.
 
