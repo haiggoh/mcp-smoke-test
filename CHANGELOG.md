@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.3.1] — 2026-12-30
+
+### Fixed
+
+- Photoshop scenario rows now match live runs: the scratch document is created and named by script,
+  the layer is centred before cutout, the mask check compares against mask-disabled bounds,
+  `rulerUnits` is recorded and restored outside the server, and a session without `ps_*` tools stops.
+- Run through the MCP client tools on Photoshop Beta 28.2.0 on 2026-12-30. Rows 2 and 4 were
+  reworded after that run and have not been re-run live.
+
 ## [0.3.0] — 2026-12-24
 
 ### Added — new-generation app MCPs (facade + hosted servers)

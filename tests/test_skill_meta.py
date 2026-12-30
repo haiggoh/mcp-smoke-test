@@ -141,5 +141,9 @@ def test_scenario_rows_match_the_live_run():
         assert "app.documents.add" in row1, f"row 1 still uses the old call in {path}"
         assert "'mst-scenario-<pid>')" in row1, f"row 1 does not name the document in {path}"
         assert "stop and relaunch" in text, f"missing-tools case must say stop in {path}"
+        row2 = next(l for l in text.splitlines() if l.startswith("| 2 | Place"))
+        assert "only when larger than the canvas" in row2, f"row 2 fit rule in {path}"
+        row4 = next(l for l in text.splitlines() if l.startswith("| 4 | Cutout"))
+        assert "separable background" in row4 and "INCONCLUSIVE" in row4, f"row 4 plate rule in {path}"
         row8 = next(l for l in text.splitlines() if l.startswith("| 8 | Cleanup"))
         assert "`rulerUnits` via `osascript`" in row8, f"row 8 restore route in {path}"

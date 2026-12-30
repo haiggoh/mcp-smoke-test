@@ -62,9 +62,9 @@ Before the run:
 | # | Step | Call | Readback (independent path) | Expected | Known-bad |
 |---|------|------|-----------------------------|----------|-----------|
 | 1 | Create a scratch document | `ps_execute_script` `app.documents.add(1920, 1080, 72, 'mst-scenario-<pid>')` (`create_document` has no name argument) | doc size via `ps_get_state` | 1920×1080 | — |
-| 2 | Place a plate | `place_image` from the read-only source plate | layer bounds via `ps_execute_script` | height 1080 (canvas-fitted), not native size | fit-to-canvas auto-scales |
+| 2 | Place a plate | `place_image` from the read-only source plate | layer bounds via `ps_execute_script` | canvas-fitted only when larger than the canvas; otherwise native size | fit-to-canvas auto-scales a large plate |
 | 3 | Scale before cutout | scale the character layer to target size, then centre on the canvas | layer bounds match target and lie on the canvas | bounds match target | — |
-| 4 | Cutout | `ps_recipe remove_background` | `hasUserMask` via `ps_execute_script`; mask-selection bounds strictly inside the layer bounds read with the mask disabled (`layer.bounds` is mask-aware) | `hasUserMask` true; mask inside layer | — |
+| 4 | Cutout | `ps_recipe remove_background` on a character plate with a separable background | `hasUserMask` via `ps_execute_script`; mask-selection bounds strictly inside the layer bounds read with the mask disabled (`layer.bounds` is mask-aware) | `hasUserMask` true; mask inside layer. Equal bounds (framed or full-bleed plate) = INCONCLUSIVE | — |
 | 5 | Group layers | `ps_execute_script` (`layerSets.add` + `move`) | `layerSets.length` +1 via `ps_execute_script`; children inside the set | group count +1 | — |
 | 6 | Known-bad row: delete layer mask | `ps_do delete_layer_mask` | `hasUserMask` still true via `ps_execute_script` | PARTIAL — server reports success but state unchanged | false success "Layer mask deleted" while `hasUserMask` stays true |
 | 7 | Export frame | `ps_export_frame` PNG to `/tmp/mst-scenario-<pid>.png` | file exists at 1920×1080 via filesystem stat | file exists, 1920×1080 | — |
