@@ -139,3 +139,7 @@ def test_scenario_rows_match_the_live_run():
             assert needle in text, f"{os.path.basename(path)} missing {needle!r}"
         row1 = next(l for l in text.splitlines() if l.startswith("| 1 |"))
         assert "app.documents.add" in row1, f"row 1 still uses the old call in {path}"
+        assert "'mst-scenario-<pid>')" in row1, f"row 1 does not name the document in {path}"
+        assert "stop and relaunch" in text, f"missing-tools case must say stop in {path}"
+        row8 = next(l for l in text.splitlines() if l.startswith("| 8 | Cleanup"))
+        assert "`rulerUnits` via `osascript`" in row8, f"row 8 restore route in {path}"
