@@ -97,3 +97,26 @@ exercised). Driven over stdio JSON-RPC against the registered server; every read
 
 Receipts: `openDocumentCount` 0 before == 0 after; `ascending-falls*.psd` `stat -f %m`
 1798019616 / 1798018514 unchanged; no file in `surreal-waterfall/` newer than the run start.
+
+2026-12-30 live scenario run on **Photoshop Beta 28.2.0**, **run through MCP client tools**
+(`mcp__photoshop__ps_*` in an interactive Claude Code session, `photoshop` registration only; 2026
+not exercised). TCC split: name rc 0, script rc 0. Identity: `ps_execute_script "return app.version"`
+→ `28.2.0 | /Applications/Adobe Photoshop (Beta)`; plist `28.2.0`. Plates: `references/cliffs/cliffs_0.jpg`
+(500×592), `references/character/character_6.jpg` (500×720).
+
+| # | Step | Verdict | Readback |
+|---|---|---|---|
+| 1 | new doc `mst-scenario-97747` via `ps_execute_script` | WORKS | `ps_get_state`: 1920×1080, id 83, documents 1 |
+| 2 | `place_image` cliffs_0 | WORKS; **row wording wrong** | 500×592 native — fit-to-canvas only shrinks a plate larger than the canvas (the 12-28 plate was 1920×2273) |
+| 3 | place character, `scale_layer` 125 %, `move_layer` (710, 180) | WORKS | bounds 648,90,1273,990 (625×900), centred, on canvas |
+| 4 | `ps_recipe remove_background` | `hasUserMask` WORKS; strict-inside **INCONCLUSIVE** | masked = unmasked bounds 648,90,1273,990; mask-as-selection 647,89,1274,991. character_6 is a framed painting, so the whole frame is the subject: **row does not pin a plate with a separable background** |
+| 5 | group via `ps_execute_script` | WORKS | separate readback: layerSets 0→1, children `character_6, cliffs_0` |
+| 6 | `ps_do delete_layer_mask` (known-bad) | **PARTIAL** — bug stands | server "Layer mask deleted"; `hasUserMask` true before and after; no history state added |
+| 7 | `ps_export_frame` PNG | WORKS | absent→present; `sips` png 1920×1080 |
+| 8 | `close_document save:false`, rm PNG, restore `rulerUnits` | WORKS | `ps_get_state` documents 1→0; PNG gone |
+
+Receipts: `openDocumentCount` 0 before == 0 after; `rulerUnits` via `osascript … do javascript`
+`Units.PIXELS` before == `Units.PIXELS` after; `ascending-falls*.psd` `stat -f %m`
+1798019616 / 1798018514 before == after; no file in `surreal-waterfall/` newer than the run start.
+Rows whose wording was still wrong: **2** (canvas-fit holds only for a plate larger than the
+canvas) and **4** (needs a named character plate with a separable background).
