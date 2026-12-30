@@ -127,3 +127,15 @@ def test_scenario_template_and_instance():
     assert "## Scenario: Ascending Falls mini" in photo, "photoshop.md missing scenario section"
     assert "delete_layer_mask" in photo, "scenario references the known-bad delete_layer_mask row"
     assert "without saving" in photo, "scenario cleanup closes the doc without saving"
+
+
+def test_scenario_rows_match_the_live_run():
+    from conftest import TEMPLATES, EXAMPLES_DIR
+    for path in (os.path.join(TEMPLATES, "SCENARIO.md.tmpl"),
+                 os.path.join(EXAMPLES_DIR, "photoshop.md")):
+        text = open(path).read()
+        for needle in ("app.documents.add", "centre on the canvas", "mask disabled",
+                       "app.version", "--strict-mcp-config", "rulerUnits", "osascript"):
+            assert needle in text, f"{os.path.basename(path)} missing {needle!r}"
+        row1 = next(l for l in text.splitlines() if l.startswith("| 1 |"))
+        assert "app.documents.add" in row1, f"row 1 still uses the old call in {path}"

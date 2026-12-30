@@ -57,10 +57,10 @@
     "skills/mcp-smoke-test/examples/adobe-for-creativity.md": "f5c220ef354c767b8440439000fe48c984f7702061044ca6f19c4bbe097d97cd",
     "skills/mcp-smoke-test/examples/blender.md": "2e4fcbcd0885d43b8a59a2b8c09084dfb3c623b98f259686036d00c36832c10c",
     "skills/mcp-smoke-test/examples/photoshop-adb-mcp-historical.md": "f35e374caec3fb728e4483ff4b391eadca4a147c9cccc3c26afea188ebdab409",
-    "skills/mcp-smoke-test/examples/photoshop.md": "310667aa47243a60d774cafa9e6b6e81bc0b3b3b821fa6fe28655e01ec29a89d",
+    "skills/mcp-smoke-test/examples/photoshop.md": "00a07fe9405e8ec4428a4a65f70b60f9b5f522dd1a79d02952c086fd802cb512",
     "skills/mcp-smoke-test/templates/APP-MCP-CAPABILITIES.md.tmpl": "9e0f340c970c54a940bb7823168268ab9aaf608f768fd0b6b670f74ca159e22c",
     "skills/mcp-smoke-test/templates/PROJECT-NOTES.md.tmpl": "7963ac80e4d76b0548398c919fa071eb6c1574e3ccc45b7df020b093e256a76b",
-    "skills/mcp-smoke-test/templates/SCENARIO.md.tmpl": "4b0db48e2c1b08e169ea902d81fd70134fa7a7b16ebb346f233e882119920527",
+    "skills/mcp-smoke-test/templates/SCENARIO.md.tmpl": "12a5491884c52814c292601cb155ac5393159cc50acf0e3625674be78d138d66",
     "skills/mcp-smoke-test/templates/interactive-guide.md.tmpl": "348fb65fd1079d429ca54b8331325c2d6c8854a29e7632116d8bb9fa4e2729a6",
     "skills/mcp-smoke-test/templates/placeholder-manifest.md": "b02f7c05dc60ed1100ae426a96d3ba31e3740969a907fd47787d93773c898b5f",
     "skills/mcp-smoke-test/templates/probe-capabilities.py.tmpl": "e5c0e8d8bca08ca80f9ba38a7e38175937c860fb6537b8481ada4bd9181c1e33",
@@ -69,7 +69,7 @@
     "skills/mcp-smoke-test/templates/test-APP.sh.tmpl": "e97c5ae74231e483ee84f896627a8655911eaf1425905b3e4e62314c55b6a443"
   },
   "schema": "haiggoh-portable-build/1",
-  "source_commit": "e475bcc817e027f9c3b1f1747af6bf26df718e8b",
+  "source_commit": "3326e3e218ef85afe921c1661b508b76572dfa24",
   "source_repo": "haiggoh/mcp-smoke-test",
   "transform_version": "1"
 }
