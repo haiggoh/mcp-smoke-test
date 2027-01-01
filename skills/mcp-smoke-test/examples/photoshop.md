@@ -120,3 +120,26 @@ Receipts: `openDocumentCount` 0 before == 0 after; `rulerUnits` via `osascript �
 1798019616 / 1798018514 before == after; no file in `surreal-waterfall/` newer than the run start.
 Rows whose wording was still wrong: **2** (canvas-fit holds only for a plate larger than the
 canvas) and **4** (needs a named character plate with a separable background).
+
+2027-01-01 live scenario run on **Photoshop Beta 28.2.0**, **raw stdio JSON-RPC** against the
+registered `photoshop` server (this session exposed no `ps_*` client tools, so it proves the
+server, not the client path; 2026 not exercised). Every readback via `osascript … do javascript`
+or `sips`. TCC split: name rc 0, script rc 0. Identity: `ps_execute_script "return app.version"`
+→ `28.2.0 | /Applications/Adobe Photoshop (Beta)`; plist `28.2.0`; `assert_app_identity` OK,
+planted `27.3.0` raises. Plates: `references/cliffs/cliffs_0.jpg` (500×592),
+`references/character/character_8.jpg` (500×665, figure on a flat blue ground).
+
+| # | Step | Verdict | Readback |
+|---|---|---|---|
+| 1 | new doc `mst-scenario-75378` via `ps_execute_script` | WORKS | 1920×1080, documents 1 |
+| 2 | `place_image` cliffs_0 at (0,0) | WORKS | smart object 0,0,500,592 — native size (smaller than canvas) |
+| 3 | place character_8 at (710,208), `scale_layer` 135 % centre | WORKS | 710,208,1210,873 → 623,92,1298,990 (675×898), centred, on canvas |
+| 4 | `ps_recipe remove_background` | **WORKS** — strict-inside on all four edges | `hasUserMask` true; mask-selection 648,118,1283,967 inside mask-disabled bounds 623,92,1298,990. **character_8 is the plate that pins this row** |
+| 5 | group via `ps_execute_script` | WORKS | layerSets 0→1, `mst-group` children `character_8, cliffs_0` |
+| 6 | `ps_do delete_layer_mask` (known-bad) | **PARTIAL** — bug stands | server "Layer mask deleted"; `hasUserMask` true before and after; historyStates 16→16 |
+| 7 | `ps_export_frame` PNG | WORKS | absent→present; `sips` png 1920×1080; doc still unsaved |
+| 8 | `close_document save:false`, rm PNG, restore `rulerUnits` | WORKS | documents 1→0; PNG gone |
+
+Receipts: `openDocumentCount` 0 before == 0 after; `rulerUnits` `Units.PIXELS` before == after;
+`ascending-falls*.psd` `stat -f %m` 1798019616 / 1798018514 before == after; 0 files in
+`surreal-waterfall/` newer than the run start.
