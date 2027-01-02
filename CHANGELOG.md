@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.3.2] — 2027-01-02 — Photoshop scenario re-run on Beta 28.2.0 (2027-01-01)
+
+### Changed
+
+- `examples/photoshop.md` records a run of all 8 scenario rows on Photoshop Beta 28.2.0 on
+  2027-01-01, over raw stdio JSON-RPC (no `ps_*` client tools in that session). Rows 1–5, 7
+  and 8 WORK. Row 6 (`delete_layer_mask`) is still PARTIAL, so that bug stands.
+- Row 4 now names its test plate: `references/character/character_8.jpg` (a figure on a flat
+  ground), which passed strict-inside on all four edges. It warns against `character_6`, which
+  was INCONCLUSIVE on 2026-12-30. The new row-4 wording itself has not been re-run live.
+
 ## [0.3.1] — 2026-12-30
 
 ### Fixed
